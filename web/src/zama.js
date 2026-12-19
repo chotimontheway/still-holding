@@ -10,18 +10,42 @@ import { chain, wallet } from './wallet.js';
 
 const network = { ...bscTestnet, network: RPC_URL };
 
+const STALLED = 8_000; // milliseconds without a single new byte
+
+/**
+ * Downloads one of our own large files. A connection can break without a word, and then the browser waits a minute or
+ * more for it. So a download that stands still is started again.
+ * @returns {Promise<Blob>}
+ */
+async function download(url, tries = 4) {
+  const stop = new AbortController();
+  let timer;
+  const alive = () => { clearTimeout(timer); timer = setTimeout(() => stop.abort(), STALLED); };
+  try {
+    alive();
+    const answer = await fetch(url, { signal: stop.signal }), parts = [];
+    if (!answer.ok) throw new Error(`${url}: ${answer.status}`);
+    for (const reader = answer.body.getReader(); ;) {
+      const { done, value } = await reader.read();
+      if (done) return new Blob(parts, { type: answer.headers.get('content-type') });
+      alive();
+      parts.push(value);
+    }
+  } catch (error) {
+    if (tries <= 1) throw error;
+    return await download(url, tries - 1);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /**
  * Zama's public key and parameters (4.6 MB) from our own address, because the original download can take minutes.
  * The SDK checks their hashes against Zama's contract before it uses them. Without them it downloads its own.
  */
 async function loadKey() {
-  const get = async (name) => {
-    const answer = await fetch(`/fhe/97/${name}`);
-    if (!answer.ok) throw new Error(`${name}: ${answer.status}`);
-    return answer;
-  };
-  const bytes = async (name) => new Uint8Array(await (await get(name)).arrayBuffer());
-  const { keyId, crsId } = await (await get('meta.json')).json();
+  const get = (name) => download(`/fhe/97/${name}`), bytes = async (name) => new Uint8Array(await (await get(name)).arrayBuffer());
+  const { keyId, crsId } = JSON.parse(await (await get('meta.json')).text());
   const [key, crs] = await Promise.all([bytes(`${keyId}.pk.bin`), bytes(`${crsId}.crs.bin`)]);
   return {
     publicKeyBytes: { id: keyId, bytes: key },
@@ -33,17 +57,15 @@ let key;
 /** One download for this tab. After a failure the next use tries again. */
 const ourKey = () => { key ??= loadKey().catch(() => { key = undefined; }); return key; };
 
-/** The worker that encrypts is another 5 MB. Fetched early it comes from the cache of the browser when it is needed. */
-let isWarm = false;
-function warmUp() {
-  ourKey();
-  if (isWarm) return;
-  isWarm = true;
-  fetch(workerUrl).then((answer) => answer.arrayBuffer()).catch(() => { isWarm = false; });
-}
+let worker;
+/** The worker that encrypts is another 5 MB, one file. Its address in this tab, or its usual one when the download failed. */
+const ourWorker = () => { worker ??= download(workerUrl).then(URL.createObjectURL, () => { worker = undefined; return workerUrl; }); return worker; };
 
-/** How long the worker may take to load, in milliseconds. After that the page itself encrypts, and stands still meanwhile. */
-const WORKER_LOAD = 60_000;
+/** Gets everything that encrypting needs, while the visitor still reads. */
+function warmUp() { ourKey(); ourWorker(); }
+
+/** How long the worker may take to start, in milliseconds. After that the page itself encrypts, and stands still meanwhile. */
+const WORKER_START = 30_000;
 
 /** The SDK also stores every number it decrypts. Those stay in this tab: only the reading permission is kept. */
 const inThisTab = new MemoryStorage();
@@ -54,11 +76,11 @@ const storage = {
   delete: (name) => storeFor(name).delete(name),
 };
 
-const create = (fheEncryptionKey) => new ZamaSDK(createConfig({
+const create = (fheEncryptionKey, offloadWorker = workerUrl) => new ZamaSDK(createConfig({
   chains: [network], publicClient: chain, walletClient: wallet.client, ethereum: wallet.provider, storage,
   permitTTL: 7, // days
   clearCredentialsOnWalletChange: false,
-  relayers: { [network.id]: web({ timeout: 180_000, offloadWorker: workerUrl, offloadTimeouts: { spawn: WORKER_LOAD }, ...(fheEncryptionKey && { fheEncryptionKey }) }) },
+  relayers: { [network.id]: web({ timeout: 180_000, offloadWorker, offloadTimeouts: { spawn: WORKER_START }, ...(fheEncryptionKey && { fheEncryptionKey }) }) },
 }));
 
 // Two tools for one wallet. Only encrypting needs the big key, so reading a balance does not wait for its download.
@@ -77,8 +99,8 @@ function reader() {
   return (own.reader ??= create());
 }
 async function writer() {
-  const key = await ourKey(), own = toolsOf(wallet.address);
-  return (own.writer ??= create(key));
+  const [key, offloadWorker] = await Promise.all([ourKey(), ourWorker()]), own = toolsOf(wallet.address);
+  return (own.writer ??= create(key, offloadWorker));
 }
 
 const pause = (seconds) => new Promise((done) => setTimeout(done, seconds * 1000));
