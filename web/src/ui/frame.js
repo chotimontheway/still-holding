@@ -22,7 +22,7 @@ const header = (path) => `<a class="skip" href="#main">Skip to the content</a>
 
 const footer = (path) => `<footer class="foot"><div class="wrap">
 <p class="brand">Still Holding</p>
-<nav aria-label="Footer">${links(path)}<a href="/make"${path === '/make' ? ' aria-current="page"' : ''}>Make a call</a></nav>
+<nav aria-label="Footer">${links(path)}<a href="/make"${path === '/make' ? ' aria-current="page"' : ''}>Make a call</a><a href="https://github.com/chotimontheway/still-holding" target="_blank" rel="noopener">Source code</a></nav>
 <p class="muted">A test project on BNB Smart Chain Testnet. The tokens have no value. A call proves what is locked here, not what a caller holds in other wallets.</p>
 </div></footer>
 <p id="live" class="sr" role="status"></p>`;

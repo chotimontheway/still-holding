@@ -1,6 +1,8 @@
 # Still Holding
 
-A crypto caller locks tokens with an encrypted amount and a deadline.
+A crypto caller tells followers to buy a token, and may already be selling their own. A caller who wants to prove otherwise can show a wallet or a normal lock, but then everybody sees the amount and can trade against it.
+
+Still Holding is for callers who want to prove that they keep at least a part, without showing how much, and for the people who follow them. It does not show what they do with other wallets. The caller locks tokens with an encrypted amount and a deadline.
 Everyone sees one proven fact, for example "at least 0.1% of the supply", and never the exact amount.
 If the caller wants out early, they must announce it 1, 6 or 24 hours before, and the call counts as broken for good.
 
@@ -8,7 +10,7 @@ The amounts are encrypted with [Zama's FHEVM](https://docs.zama.org). The tokens
 
 **Live:** https://stillholding.moonshiftlabs.xyz
 
-See [a call that is held](https://stillholding.moonshiftlabs.xyz/c/7) and [one that was broken](https://stillholding.moonshiftlabs.xyz/c/3).
+See [a call that is held](https://stillholding.moonshiftlabs.xyz/c/7), [one that was broken](https://stillholding.moonshiftlabs.xyz/c/3) and [one that never opened, because too little was sent](https://stillholding.moonshiftlabs.xyz/c/2).
 
 ![A call page: at least 1% of the supply is locked, the exact amount is hidden](docs/call.png)
 
@@ -22,7 +24,7 @@ The first calls are our own examples, and the site marks them. They come from 0x
 
 This is a testnet project on BNB Smart Chain Testnet (chain 97). The tokens have no value and nobody outside has audited the contracts.
 
-More: [PRIVACY.md](PRIVACY.md), [LIMITS.md](LIMITS.md), [TESTING.md](TESTING.md)
+More: [PRIVACY.md](PRIVACY.md), [LIMITS.md](LIMITS.md), [TESTING.md](TESTING.md), and [what is missing before mainnet](LIMITS.md#needed-before-mainnet)
 
 ## How it works
 
@@ -53,6 +55,8 @@ To get encrypted tokens, a caller converts normal ones, which shows the amount, 
 | Wallet, token, times, promised minimum, desk price, every step that was taken | The amounts of desk orders, locks and withdrawals |
 | The yes or no: enough was locked | By how much |
 | Every conversion between normal and encrypted tokens, with its amount | |
+
+Who can open the amount in a call: the caller, one wallet the caller may choose for it, which can also publish it, and Zama, if enough holders of its key work together or if it changes its contracts. Our server cannot.
 
 People can often narrow a hidden amount down. [PRIVACY.md](PRIVACY.md) goes through every step, who can read what, and the known ways to guess.
 

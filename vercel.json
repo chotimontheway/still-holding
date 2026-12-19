@@ -9,6 +9,9 @@
     "api/call.js": { "includeFiles": "web/dist/call.html" },
     "api/share.js": { "includeFiles": "api/_lib/fonts/*.ttf" }
   },
+  "redirects": [
+    { "source": "/call", "destination": "/#calls", "permanent": false }
+  ],
   "rewrites": [
     { "source": "/c/:id", "destination": "/api/call?id=:id" },
     { "source": "/share/:id/:name.png", "destination": "/api/share?id=:id&name=:name" },
