@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--head-->
+<!--picture-->
+<link rel="stylesheet" href="/src/viewer.css">
+<title>Still Holding: are they still in?</title>
+<meta name="description" content="Crypto callers lock their tokens here. See whether they are still in, at least how much they hold, and for how long. The exact amount stays encrypted.">
+<meta property="og:title" content="Still Holding: are they still in?">
+<meta property="og:description" content="Crypto callers lock their tokens here. See whether they are still in, at least how much they hold, and for how long. The exact amount stays encrypted.">
+<meta name="theme-color" content="#0b5a43" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10805f" media="(prefers-color-scheme: dark)">
+</head>
+<body>
+<div class="field" data-status="holding">
+<!--header-->
+<div class="wrap stage home">
+<div class="say">
+<h1>They told you to buy. Are they still holding?</h1>
+<p class="lead">Callers lock their tokens here. You see whether they are still in, at least how much, and for how long. The exact amount stays encrypted.</p>
+<div class="actions"><a class="btn on" href="#calls">See who is holding</a><a class="btn line" href="#how">How it works</a></div>
+</div>
+<div class="grip"><!--hand:holding:PLUM--></div>
+</div>
+</div>
+<main id="main">
+<section class="sec" id="following" hidden>
+<div class="wrap">
+<h2>Calls you follow</h2>
+<ul class="rows" id="followed"></ul>
+</div>
+</section>
+<section class="sec" id="calls">
+<div class="wrap">
+<h2>Calls right now</h2>
+<p class="muted read">We made the first calls ourselves, as examples. They say "Our own test call".</p>
+<div class="tools">
+<form id="filters" aria-label="Which calls"><div class="opts small">
+<label><input type="radio" name="filter" value="all" checked><span>All</span></label>
+<label><input type="radio" name="filter" value="exits"><span>Exits <span class="num" data-count="exits"></span></span></label>
+<label><input type="radio" name="filter" value="holding"><span>Holding <span class="num" data-count="holding"></span></span></label>
+<label><input type="radio" name="filter" value="ended"><span>Ended <span class="num" data-count="ended"></span></span></label>
+</div></form>
+<form id="find" role="search">
+<label class="box"><span class="sr">Find a caller, token or wallet</span><input name="q" type="search" placeholder="Find a caller, token or wallet" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80" required></label>
+<button class="btn small">Find</button>
+</form>
+</div>
+<div id="message"></div>
+<ul class="rows" id="list"></ul>
+<noscript><p>The list needs JavaScript. The page of each call works without it.</p></noscript>
+<button type="button" class="btn line" id="more" hidden>Show more calls</button>
+<div id="example" hidden>
+<h3>Example data</h3>
+<p class="muted">Made up calls, so that you can see what this list will look like.</p>
+<ul class="rows" id="examples"></ul>
+</div>
+</div>
+</section>
+<section class="sec" id="how">
+<div class="wrap">
+<h2>How it works</h2>
+<ol class="how">
+<li><div class="scene" data-status="holding"><!--hand:holding:PLUM--></div><h3>Lock</h3><p>The caller locks tokens. The amount is encrypted.</p></li>
+<li><div class="scene bar-scene" aria-hidden="true"><div class="rail"><span class="sure"></span><span class="maybe"></span><span class="never"></span></div></div><h3>Promise</h3><p>They say at least how much and how long. Zama's network checks the encrypted amount and answers only yes or no.</p></li>
+<li><div class="scene" data-status="exiting"><!--hand:exiting:PLUM--></div><h3>Hold</h3><p>At most 20% can be taken out. Leaving early is announced first.</p></li>
+</ol>
+<p class="built">Encryption by <a href="https://docs.zama.org" target="_blank" rel="noopener">Zama</a>. Tokens launched with <a href="https://github.com/four-meme-community/openfour-docs" target="_blank" rel="noopener">OpenFour</a>, the open launchpad contracts of Four.meme. Runs on BNB Smart Chain Testnet, where $PLUM, $KITE and $LANT are our own test tokens.</p>
+</div>
+</section>
+<section class="sec">
+<div class="wrap two">
+<div><h2>Why hide the amount?</h2>
+<p class="read">A normal lock shows the exact size. Then everyone knows how much could be sold on the day it ends, how hard that would hit the price, and how much there is to steal. So most callers show nothing.</p>
+<p class="read">Here you get the one fact you need, at least this much is still locked, and the caller keeps the number.</p>
+<div class="actions"><a class="btn line" href="/private">How private is this</a></div></div>
+<div><h2>What this site cannot see</h2>
+<p class="read"><b>Other wallets.</b> A caller may hold, buy or sell the same token somewhere else and we would not know. A promise covers only the tokens locked here.</p></div>
+</div>
+</section>
+</main>
+<!--footer-->
+<script type="module" src="/src/pages/home.js"></script>
+</body>
+</html>

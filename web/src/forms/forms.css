@@ -1,0 +1,140 @@
+/* Forms that use a wallet: Make a call, Private desk, and "Your call" on a call page. */
+.make { margin-top: 32px; }
+
+form [data-part="hint"], form > .note, #units-hint { display: block; margin-top: 8px; }
+form > .note:empty, form > .error:empty { display: none; }
+.after { margin-top: 24px; }
+.opts img { display: block; }
+
+/* The wallet chooser */
+.wallets { display: grid; gap: 10px; }
+.wallets .btn { width: 100%; justify-content: flex-start; gap: 12px; }
+.wallets img { border-radius: 6px; }
+.sheet .error:empty { display: none; }
+.walletline { margin-top: 14px; }
+[data-part="do"] > .notice, #go > .notice { margin-top: 24px; }
+
+/* The token picker */
+.picked { justify-content: space-between; gap: 16px; padding-block: 10px; }
+.box.picked > span { flex: 1; min-width: 0; padding: 0 0 0 16px; color: inherit; white-space: normal; }
+.picked small, .picks small { display: block; color: var(--ink-2); }
+.picks { margin-top: 8px; border-bottom: 1px solid var(--line); }
+.picks button { display: block; width: 100%; padding: 12px 16px; border: 0; border-top: 1px solid var(--line); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.picks button:hover { background: var(--panel); }
+.found > * { margin-top: 8px; }
+
+/* A quote under the amount, and what comes after a form */
+.quote { margin-top: 20px; }
+.quote .note { margin-top: 6px; }
+.next { margin-top: 28px; }
+.next .actions { margin-top: 16px; }
+
+/* What to do before a lock: the next thing is open, what is done has a tick */
+.todo { margin-top: 32px; border-bottom: 1px solid var(--line); }
+.todo li { border-top: 1px solid var(--line); }
+.todo summary { display: flex; gap: 14px; align-items: flex-start; padding-block: 16px; cursor: pointer; list-style: none; }
+.todo summary::-webkit-details-marker { display: none; }
+.todo summary::after { content: ""; flex: none; width: 10px; height: 10px; margin: 8px 6px 0 auto; border: solid var(--ink-2); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.todo [open] summary::after { margin-top: 12px; transform: rotate(225deg); }
+.todo summary:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.todo i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--ink); font: 400 15px/1 var(--display); }
+.todo [open] i { background: var(--ink); color: var(--page); }
+.todo .done i { background: var(--f-holding); box-shadow: none; font-size: 0; }
+.todo .done i::before { content: ""; width: 7px; height: 13px; margin-top: -3px; border: solid #ffffff; border-width: 0 3px 3px 0; transform: rotate(45deg); }
+.todo b { font: 400 var(--h3)/1.25 var(--display); }
+.todo small { display: block; margin-top: 2px; color: var(--ink-2); }
+.todo-body { padding: 0 0 28px 46px; }
+.todo-body .ask:first-child { margin-top: 8px; }
+.todo-body [data-part="do"] > .notice { margin-top: 20px; }
+
+/* A small call page beside the steps. It is never green: nothing is proven yet. */
+.beside { display: grid; gap: 16px; }
+.draft { position: relative; min-height: 300px; padding: 28px; border-radius: 14px; overflow: hidden; background: var(--field); color: var(--on); }
+.draft .facts { grid-template-columns: minmax(0, 1fr); gap: 20px; width: 54%; margin-top: 20px; }
+.draft .facts dd { font-size: 1.625rem; }
+.opts + .note, #claim > p:first-child { margin-top: 10px; }
+.draft .grip { position: absolute; right: 0; bottom: -10px; margin: 0; }
+.draft .grip svg { width: auto; height: 262px; }
+
+/* The desk page */
+.stage.desk { min-height: min(520px, 70vh); }
+.stage.desk .facts dd.small { max-width: 23ch; }
+.stage.desk .grip svg { max-height: 460px; }
+#trade .opts, #way { margin-top: 24px; }
+
+/* Who sees what, in lines */
+dl.terms > div { padding-block: 12px; border-top: 1px solid var(--line); }
+dl.terms dt { color: var(--ink-2); font-size: var(--small); }
+dl.terms { margin-block: 20px; }
+dl.terms dd { overflow-wrap: anywhere; }
+ul.terms { display: grid; gap: 16px; margin-top: 24px; max-width: 60ch; font-size: var(--lead); line-height: 1.45; }
+ul.terms li { padding-left: 18px; border-left: 4px solid var(--ink); }
+.side .know { margin-block: 24px; }
+
+/* The finished call: the field turns green while the hand closes */
+.field .steps { margin: 0; padding-top: 20px; }
+.field .steps li { border-color: var(--on); color: var(--on); }
+.stage.done { min-height: min(600px, 80vh); }
+
+#claim > .notice { margin-top: 24px; }
+#prove { padding-bottom: 0; }
+.ask textarea[readonly] { field-sizing: content; }
+
+/* "Your call" */
+.yours { padding-block: 32px 40px; border-bottom: 1px solid var(--line); }
+.yours h2 + .note { margin-top: 12px; }
+.yours > div { scroll-margin-block: 20px; }
+.yours form { margin-top: 24px; }
+.yours .after { max-width: 60ch; }
+.yours .after + p { margin-top: 16px; }
+.amounts { display: flex; flex-wrap: wrap; gap: 20px 64px; margin-top: 20px; }
+.amounts dt { color: var(--ink-2); }
+.amounts dd { min-height: 34px; font: 400 var(--h3)/1.5 var(--display); }
+.amounts .btn { margin-top: 4px; }
+.amounts .quiet { color: var(--ink-2); font: 400 var(--body)/1.5 var(--text); }
+.btn.danger { background: var(--f-broken); color: #10231c; }
+.btn.danger:hover { background: color-mix(in srgb, var(--f-broken) 86%, var(--ink)); }
+
+@media (min-width: 761px) {
+  .beside { position: sticky; top: 24px; }
+  .stage.desk .facts { grid-template-columns: repeat(3, max-content); gap: 24px 40px; min-height: 112px; }
+  .stage.desk .facts dd:not(.small) { font-size: clamp(1.25rem, 0.9rem + 1vw, 1.75rem); }
+  .stage.done .facts dd { white-space: nowrap; }
+}
+/* Two columns are narrow here: the price gets its own line, the hand under the preview makes room for its words. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .stage.desk .facts { grid-template-columns: repeat(2, max-content); }
+  .stage.desk .facts > :first-child { grid-column: 1 / -1; }
+  .stage.desk .facts > :last-child .small { max-width: 19ch; }
+  .draft .facts { width: auto; }
+  .draft .facts dd { font-size: 1.375rem; white-space: nowrap; }
+  .draft { padding-bottom: 208px; }
+  .draft .grip { bottom: -8px; }
+  .draft .grip svg { height: 220px; }
+}
+@media (max-width: 760px) {
+  .make { margin-top: 20px; }
+  .todo-body { padding-left: 0; }
+
+  /* The preview becomes one strip on top */
+  .beside { display: contents; }
+  .draft { order: -1; min-height: 0; padding: 16px 20px; margin-inline: -20px; border-radius: 0; }
+  .draft .facts { grid-template-columns: auto auto; gap: 24px; width: auto; margin: 8px 96px 0 0; }
+  .draft .facts dd { font-size: 1.125rem; }
+  .draft .grip { bottom: -34px; }
+  .draft .grip svg { height: 150px; }
+  .make.two { gap: 24px; }
+  .make .side { margin-top: 16px; }
+
+  .stage.desk .say { min-height: 560px; }
+  .stage.desk .facts { width: 50%; }
+  .stage.desk .facts dd:not(.small) { font-size: 1.375rem; }
+}
+
+@media (max-width: 359px) {
+  .draft .facts { gap: 12px; }
+  .draft .facts dt { white-space: nowrap; }
+  .stage.desk .say { padding-bottom: 210px; }
+  .stage.desk .facts { width: 100%; }
+  .stage.desk .grip svg { height: 220px; }
+}

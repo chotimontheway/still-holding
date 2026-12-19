@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--head-->
+<!--picture-->
+<link rel="stylesheet" href="/src/viewer.css">
+<title>How private is this? Still Holding</title>
+<meta name="description" content="What everyone can see about a locked call, what stays encrypted, who can read the number, and what we cannot promise.">
+<meta property="og:title" content="How private is this? Still Holding">
+<meta property="og:description" content="What everyone can see about a locked call, what stays encrypted, who can read the number, and what we cannot promise.">
+</head>
+<body>
+<div class="field plain"><!--header--></div>
+<main id="main">
+<section class="sec"><div class="wrap">
+<h1>How private is this?</h1>
+<p class="lead read">People can see that a caller is holding. They cannot see how much. So nobody knows what a sale would do to the price, or how much there is to steal.</p>
+<p class="read">The hidden number protects the caller. The proven minimum protects you.</p>
+<div class="big-range" style="--min:14.28%;--max:71.42%">
+<div class="rail" role="img" aria-label="An example. At least 0.1 percent of supply. At most 0.5 percent."><span class="sure"></span><span class="maybe"></span><span class="never"></span></div>
+<div class="ticks num" aria-hidden="true"><span style="--at:14.28%"><b>0.1%</b>at least</span><span style="--at:71.42%"><b>0.5%</b>at most</span></div>
+</div>
+<ul class="key">
+<li><i class="sure"></i><span><b>Proven.</b> The contract checked this part once and blocks any withdrawal that would go below it.</span></li>
+<li><i class="maybe"></i><span><b>Hidden.</b> The real number is somewhere in here, encrypted. The chain does not show where.</span></li>
+<li><i class="never"></i><span><b>Ruled out.</b> Public deposits and orders show the most that this wallet could have.</span></li>
+</ul>
+<p class="note">Example data. Every call page shows its own range.</p>
+</div></section>
+
+<section class="sec"><div class="wrap">
+<h2>What each step shows</h2>
+<table class="grid steps-table">
+<thead><tr><th scope="col">Step</th><th scope="col">Everyone sees</th><th scope="col">Stays hidden</th></tr></thead>
+<tbody>
+<tr><th scope="row">Convert USDC to encrypted USDC</th><td data-label="Everyone sees">The USDC amount</td><td data-label="Stays hidden">Nothing</td></tr>
+<tr><th scope="row">Buy at the private desk</th><td data-label="Everyone sees">Wallet, token, price</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">Lock</th><td data-label="Everyone sees">Wallet, token, deadline, the promised minimum</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">The call opens</th><td data-label="Everyone sees">One yes: at least 0.1%, for example</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">The call does not open</th><td data-label="Everyone sees">One no: less than 1.25 times the promised minimum was locked</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">Take out up to 20%</th><td data-label="Everyone sees">That it happened</td><td data-label="Stays hidden">The amount, even if it was 0</td></tr>
+<tr><th scope="row">Let one wallet read the amount</th><td data-label="Everyone sees">Which wallet</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">Announce an exit</th><td data-label="Everyone sees">That they are leaving, and when they can</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">Sell at the private desk</th><td data-label="Everyone sees">Wallet, token, price</td><td data-label="Stays hidden">The amount</td></tr>
+<tr><th scope="row">Convert back to normal tokens, or sell on a public exchange</th><td data-label="Everyone sees">The amount. People can subtract it from what was converted before or, after taking out 20%, multiply it by five</td><td data-label="Stays hidden">Nothing</td></tr>
+</tbody>
+</table>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+<div class="parts">
+<div><h2>Who can read the number</h2>
+<ul class="plain-list">
+<li><b>The caller.</b> Always, with the wallet that locked the tokens.</li>
+<li><b>One wallet the caller picks.</b> It can read the amount of that moment for good, and could prove it to everyone.</li>
+<li><b>Not us.</b> Our server never receives an amount, not even an encrypted one.</li>
+<li><b>In theory, Zama's key holders.</b> The key is split between several parties. Enough of them acting together could read it.</li>
+</ul></div>
+<div><h2>What we cannot promise</h2>
+<ul class="plain-list">
+<li><b>Other wallets.</b> A caller may hold, buy or sell the same token somewhere else. A call covers only the tokens locked here.</li>
+<li><b>A side deal.</b> Somebody can sell a whole wallet, or bet against the same token in another place.</li>
+<li><b>A hard guess.</b> A caller who converts just enough for one call and locks all of it gives the number away. We warn them before they lock.</li>
+<li><b>A fair price at the private desk.</b> Its price follows a thin test market some minutes late, so somebody could push it or trade at an old one. The desk holds a small test stock. Locking does not use this price.</li>
+<li><b>A price.</b> A kept call says nothing about what the token is worth.</li>
+<li><b>That you can sell in time.</b> An exit is announced 1, 6 or 24 hours before. Others read the same notice.</li>
+</ul></div>
+</div>
+<div id="power"><h2>Who has power over what</h2>
+<ul class="plain-list">
+<li><b>Our contracts.</b> No owner, no upgrade and no pause. We cannot open, change or stop a call.</li>
+<li><b>Zama.</b> Its governance can pause the encryption service or block an address. That would stop transfers and withdrawals. It can also upgrade the contracts that decide who may read a number and which answers count, so you trust Zama for both. The owner of the encrypted test USDC can upgrade it, block addresses and add readers of its amounts.</li>
+<li><b>OpenFour.</b> These are the open launchpad contracts of Four.meme, where the tokens are launched and first traded. Their owner can change how the price curve works. That could bend the price at the private desk and, before a token leaves the curve, stop it from moving.</li>
+<li><b>Us, for $PLUM, $KITE and $LANT.</b> A launch on the official testnet copy of OpenFour needs a signature from Four.meme. So we run our own copy of the same contracts, own it, and made these three tokens there. The desk trades against our own stock.</li>
+</ul></div>
+</div></section>
+
+<section class="sec"><div class="wrap two">
+<div><h2>Contracts</h2>
+<p class="read">These contracts do what this page describes. This is a testnet project on BNB Smart Chain Testnet. The tokens have no value.</p>
+<p class="read">Source opens the code that Sourcify compared with the contract on the chain. Our copy of OpenFour has none there. All of our code, with tests and known limits, is <a href="https://github.com/chotimontheway/still-holding" target="_blank" rel="noopener">on GitHub</a>.</p></div>
+<div class="proof" id="contracts"></div>
+</div></section>
+</main>
+<!--footer-->
+<script type="module" src="/src/pages/private.js"></script>
+</body>
+</html>

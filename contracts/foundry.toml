@@ -1,0 +1,24 @@
+[profile.default]
+src = "src"
+test = "test"
+script = "script"
+out = "out"
+libs = []
+solc_version = "0.8.27"
+evm_version = "cancun"
+optimizer = true
+optimizer_runs = 800
+# Every top-level call in a test is its own transaction, so a missing FHE.allowThis fails the test.
+isolate = true
+no_match_path = "test/Fork*"
+
+[fuzz]
+runs = 64
+
+# FOUNDRY_PROFILE=fork forge test     (2 to 3 minutes on the public RPC)
+[profile.fork]
+match_path = "test/Fork*"
+no_match_path = "test/none*"
+
+[rpc_endpoints]
+bnb_smart_chain_testnet = "https://bsc-testnet-rpc.publicnode.com"

@@ -1,0 +1,68 @@
+/* Colours, type and sizes. Text on every field has a contrast of 4.7 or more, control edges 3 or more. */
+
+@font-face {
+  font-family: "Special Gothic Expanded One";
+  src: url("/fonts/special-gothic-expanded-one-latin-400-normal.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Special Gothic";
+  src: url("/fonts/special-gothic-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light dark;
+
+  --page: light-dark(#ffffff, #0f211b);
+  --panel: light-dark(#eef4f1, #19322a);
+  --ink: light-dark(#10231c, #eaf3ef);
+  --ink-2: light-dark(#4a5f57, #a6bdb4);
+  --line: light-dark(#c6d3cd, #2e4b41);     /* dividers only, never the only edge of a control */
+  --control: light-dark(#6b8279, #7d998f);  /* edges of inputs and choices */
+  --link: light-dark(#0b5a43, #ffb3c8);
+  --focus: light-dark(#10231c, #ffffff);
+  --error: light-dark(#b3261a, #ff9c8f);
+
+  /* A status owns a whole band of the page. Checking is also the colour of "not known". */
+  --f-holding: light-dark(#0b5a43, #10805f);
+  --f-exiting: light-dark(#ffb020, #f5a91d);
+  --f-broken: light-dark(#ff5443, #f4503f);
+  --f-kept: light-dark(#ffc2d3, #f7b4c7);
+  --f-checking: light-dark(#d3dfda, #3b574d);
+
+  /* The hand keeps its own colours in both themes. */
+  --hand: #ff9ebb;
+  --hand-shade: #ec7198;
+  --hand-line: #7a1c3e;
+  --sack: #ffffff;
+  --sack-shade: #dbe4e0;
+  --sack-line: #10231c;
+  --cuff: #073b2c;
+  --cuff-shade: #052c21;
+
+  --display: "Special Gothic Expanded One", "Arial Black", "Segoe UI Black", sans-serif;
+  --text: "Special Gothic", "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+
+  --status: clamp(2.5rem, 13.2vw, 3.25rem);  /* "announced" must fit on one line at 320px */
+  --h1: clamp(2.25rem, 1.75rem + 2.1vw, 4rem);
+  --h2: clamp(1.5rem, 1.35rem + 0.6vw, 2rem);
+  --h3: 1.1875rem;
+  --fact: clamp(1.5rem, 1.2rem + 1.3vw, 2.5rem);
+  --lead: 1.1875rem;
+  --body: 1.0625rem;
+  --small: 0.9375rem;                        /* nothing is smaller than this */
+}
+
+@media (min-width: 761px) {
+  :root { --status: clamp(3.75rem, 1.6rem + 6.6vw, 8.5rem); }
+}
+
+[data-status="holding"] { --field: var(--f-holding); --on: #ffffff; }
+[data-status="exiting"] { --field: var(--f-exiting); --on: #10231c; --cuff: #10231c; --cuff-shade: #07130f; }
+[data-status="broken"] { --field: var(--f-broken); --on: #10231c; --cuff: #10231c; --cuff-shade: #07130f; }
+[data-status="kept"] { --field: var(--f-kept); --on: #10231c; --cuff: #0b5a43; --cuff-shade: #07422f; }
+[data-status="checking"] { --field: var(--f-checking); --on: light-dark(#10231c, #ffffff); --cuff: #10231c; --cuff-shade: #07130f; }

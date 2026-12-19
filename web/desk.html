@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<!--head-->
+<!--picture-->
+<link rel="stylesheet" href="/src/forms/forms.css">
+<title>Private desk: Still Holding</title>
+<meta name="description" content="Buy and sell one token with encrypted amounts. Outsiders see that you traded, not how much.">
+<meta property="og:title" content="Private desk: Still Holding">
+<meta property="og:description" content="Buy and sell one token with encrypted amounts. Outsiders see that you traded, not how much.">
+</head>
+<body>
+<div class="field" data-status="holding" id="band">
+<!--header-->
+<div class="wrap stage desk">
+<div class="say">
+<h1>Private desk</h1>
+<p class="lead">Buy and sell $PLUM. Everyone sees your wallet, the price and that you traded. Nobody sees how much.</p>
+<dl class="facts num" id="limits"></dl>
+</div>
+<div class="grip"><!--hand:holding:PLUM--></div>
+</div>
+</div>
+<main id="main" class="wrap sec two">
+<section>
+<h2>Trade</h2>
+<p class="muted read">The desk takes and pays encrypted USDC, written cUSDC. <a href="#convert">Get some first</a> if you have none.</p>
+<noscript><p>This page needs JavaScript and a wallet. The page of each call works without them.</p></noscript>
+<div id="trade"></div>
+</section>
+<section id="convert">
+<h2>Convert</h2>
+<p class="muted read">This part is public in both directions: everyone sees the amount.</p>
+<div class="opts small" role="radiogroup" aria-label="What do you want to convert?" id="way">
+<label><input type="radio" name="way" value="usdc" checked>USDC to encrypted</label>
+<label><input type="radio" name="way" value="usdc-back">cUSDC back to USDC</label>
+<label><input type="radio" name="way" value="token-back">Encrypted $PLUM back to $PLUM</label>
+</div>
+<div id="form"></div>
+</section>
+</main>
+<!--footer-->
+<script type="module" src="/src/pages/desk.js"></script>
+</body>
+</html>

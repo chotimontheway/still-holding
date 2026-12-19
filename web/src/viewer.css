@@ -1,0 +1,121 @@
+/* The pages a visitor sees without a wallet: Call, Home, Caller, How private is this. */
+
+/* Buttons that need a script are not shown without one. */
+@media (scripting: none) {
+  [data-follow], [data-mine], [data-copy] { display: none !important; }
+}
+
+/* A white sack on the grey field needs a darker shade to keep its shape. */
+[data-status="checking"] { --sack-shade: light-dark(#b5c6bf, #dbe4e0); }
+
+/* Call */
+.who small { display: block; }
+.say-more { text-wrap: pretty; }
+.notice { overflow-wrap: anywhere; }
+.facts dd.small { max-width: 36ch; }
+.worked-out .read { margin-top: 16px; }
+.worked-out h2 + .read { margin-top: 10px; }
+.parts > * + * { margin-top: 56px; }
+.sec-note { padding-top: 24px; }
+.proof { margin-top: 20px; border-bottom: 1px solid var(--line); }
+.mine { margin-top: 16px; }
+main:has(#your-call:not(:empty)) .mine { display: none; }
+#your-call h2 + .notice { margin-top: 16px; }
+
+.log .any { display: block; }
+
+/* Share */
+.preview { display: block; width: 100%; height: auto; border-radius: 6px; }
+.link-line { display: flex; gap: 16px; justify-content: space-between; padding: 14px 16px; border-radius: 10px; background: var(--panel); }
+
+@media (min-width: 1001px) {
+  .facts { width: max-content; }
+  .facts dd:not(.small) { white-space: nowrap; }
+}
+
+@media (min-width: 761px) and (max-width: 1000px) {
+  .grip svg { width: 88%; }
+}
+
+@media (max-width: 760px) {
+  .parts > * + * { margin-top: 48px; }
+}
+
+/* Home */
+.tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; margin: 20px 0 24px; }
+.tools .opts { margin: 0; }
+#find { scroll-margin-top: 170px; display: flex; flex: 0 1 420px; gap: 8px; }
+#find .box { flex: 1; margin: 0; }
+#find input { min-height: 44px; padding-block: 8px; }
+#message:not(:empty) { margin-bottom: 24px; }
+#following { padding-bottom: 0; }
+#following + .sec { border-top: 0; }
+#list:empty, #followed:empty { display: none; }
+#more { margin-top: 24px; }
+#example { margin-top: 48px; }
+
+#example .rows, #followed { margin-top: 20px; }
+.how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 32px; margin-top: 28px; }
+.how h3 { margin-top: 20px; font-size: var(--h2); }
+.how p { margin-top: 6px; max-width: 36ch; }
+.built { margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--line); }
+.scene { display: flex; align-items: flex-end; justify-content: flex-end; height: 220px; overflow: hidden; border-radius: 6px; background: var(--field); }
+.scene svg { height: 300px; margin-bottom: -84px; }
+.bar-scene { --min: 22%; --max: 72%; align-items: center; padding: 0 28px; background: var(--panel); }
+.bar-scene .rail { width: 100%; }
+.bar-scene .never { background: var(--page); }
+
+@media (max-width: 760px) {
+  .tools label { padding-inline: 12px; }
+  .tools .opts { gap: 6px; }
+  #find { flex-basis: 100%; }
+  #find .box { padding: 0; }
+  #find input { text-overflow: ellipsis; }
+  .how { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .how li { display: grid; grid-template-columns: 112px 1fr; column-gap: 16px; }
+  .how h3 { align-self: end; margin: 0; }
+  .how p { align-self: start; margin-top: 4px; }
+  .scene { grid-row: 1 / 3; height: 112px; }
+  .scene svg { height: 160px; margin-bottom: -42px; }
+  .bar-scene { padding: 0 12px; }
+  .bar-scene .rail { height: 40px; }
+}
+
+/* Caller */
+.profile { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px 48px; align-items: end; padding-block: 56px 48px; }
+.id { display: flex; align-items: center; gap: 20px; }
+/* A name of up to 15 letters stays on one line: --n is the number of letters. */
+.id h1 { font-size: min(var(--h1), calc((100vw - 104px) / (var(--n, 10) * 0.74))); overflow-wrap: anywhere; }
+.id h1.long { font: 600 clamp(1.1875rem, 1rem + 1vw, 1.75rem)/1.25 var(--text); letter-spacing: 0; text-wrap: wrap; }
+.id p { min-height: 1.5em; margin-top: 8px; }
+.id .face { width: 72px; height: 72px; font-size: 26px; }
+.profile dt { font-size: var(--lead); }
+.now { grid-column: 1 / -1; padding-top: 20px; border-top: 2px solid color-mix(in srgb, var(--on) 26%, var(--field)); }
+.now a { margin-right: 12px; color: inherit; font-weight: 600; }
+#field.plain:not(.waiting) .profile { padding-bottom: 0; }
+#list-title ~ .rows { margin-top: 20px; }
+#list-title + #message:not(:empty) { margin-top: 20px; }
+#notes { margin-top: 24px; }
+#wallets .proof { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .profile { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 24px 32px; }
+  .id { gap: 14px; align-items: flex-start; }
+  .id .face { width: 48px; height: 48px; font-size: 18px; }
+  .profile .counts { gap: 16px 26px; }
+}
+
+/* How private is this */
+.big-range { margin-top: 40px; }
+.big-range .rail { height: clamp(72px, 9vw, 120px); }
+.big-range + .key { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px 40px; margin-block: 28px 20px; }
+.steps-table { margin-top: 20px; }
+@media (min-width: 761px) {
+  .steps-table th[scope="row"] { width: 36%; }
+  .steps-table td { width: 32%; }
+}
+.plain-list { margin-top: 16px; }
+.plain-list li { max-width: 60ch; padding-block: 14px; border-top: 1px solid var(--line); }
+@media (max-width: 359px) {
+  .profile h1.long { font-size: 1rem; }
+}
