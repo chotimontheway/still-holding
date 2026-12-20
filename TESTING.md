@@ -68,9 +68,10 @@ Before it went online, the website was walked through in headless Chrome at 320,
 
 On the live site we did it again on 2026-12-19 (UTC), in headless Chrome with a test wallet, not a real wallet extension: every page at 390 and 1440 pixels, light and dark, and all call pages compared with the chain. On the same site the test wallet switched networks, locked [call 11](https://stillholding.moonshiftlabs.xyz/c/11) and [call 12](https://stillholding.moonshiftlabs.xyz/c/12), bought at the desk, read its own amounts, took out a part, and refused each signature once. Our server posted the two answers 9 and 8 seconds after the locks.
 
+Four calls have reached their end on the real chain. [Call 1](https://stillholding.moonshiftlabs.xyz/c/1), [call 5](https://stillholding.moonshiftlabs.xyz/c/5), [call 11](https://stillholding.moonshiftlabs.xyz/c/11) and [call 12](https://stillholding.moonshiftlabs.xyz/c/12) were locked for 24 hours, the minimum stayed locked until the deadline, and on 2026-12-20 (UTC) the contract and the site showed them as kept.
+
 ## Not tested
 
-- A call that is kept to its end, on the real chain. The shortest one takes 24 hours, and none had ended at the last check on 2026-12-19. The contract tests cover it.
 - Taking tokens back after 24 hours without an answer, on the real chain. It needs Zama to be silent for a day. The contract tests cover it.
 - A token that leaves the curve, on the real chain. It ran only on the local fork.
 - Linking an X account with a real post. The reader was tried on a public post, the rest ran with stand-ins.
