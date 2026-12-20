@@ -149,6 +149,10 @@ The call page reads status, minimum and times from the chain on every visit. Our
 
 The pages and the two functions run on Vercel. The API, https://stillholding-api.moonshiftlabs.xyz, and the two gas wallets run on one server of ours.
 
+## Team
+
+One person: Kei, who does everything, from the idea and the contracts to the server, the website and the tests.
+
 ## Built with
 
 - [Zama](https://docs.zama.org): `@zama-fhe/sdk`, `@fhevm/solidity` and `@fhevm/forge`, BSD-3-Clause-Clear
