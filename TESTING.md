@@ -71,6 +71,8 @@ Before it went online, the website was walked through in headless Chrome at 320,
 
 On the live site we did it again on 2026-12-19 (UTC), in headless Chrome with a test wallet, not a real wallet extension: every page at 390 and 1440 pixels, light and dark, and all call pages compared with the chain. On the same site the test wallet switched networks, locked [call 11](https://stillholding.moonshiftlabs.xyz/c/11) and [call 12](https://stillholding.moonshiftlabs.xyz/c/12), bought at the desk, read its own amounts, took out a part, and refused each signature once. Our server posted the two answers 9 and 8 seconds after the locks.
 
+On 2026-12-22, after the last round of fixes, the same kind of test wallet locked [call 15](https://stillholding.moonshiftlabs.xyz/c/15) on the live site ([transaction](https://testnet.bscscan.com/tx/0xc386261854f49705274a5afe05fae1fb103d4377073a52c9790b8832acc351e6)), read its own amount on the call page and [bought at the desk](https://testnet.bscscan.com/tx/0xa04645eea04136a84925762b839236e4b02e8f7ee5d72a5650738750f1d680c9). The pages logged no error.
+
 Four calls have reached their end on the real chain. [Call 1](https://stillholding.moonshiftlabs.xyz/c/1), [call 5](https://stillholding.moonshiftlabs.xyz/c/5), [call 11](https://stillholding.moonshiftlabs.xyz/c/11) and [call 12](https://stillholding.moonshiftlabs.xyz/c/12) were locked for 24 hours, the minimum stayed locked until the deadline, and on 2026-12-20 (UTC) the contract and the site showed them as kept.
 
 ## Not tested
