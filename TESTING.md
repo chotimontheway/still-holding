@@ -6,7 +6,7 @@ You need Node 24 and Foundry. We used Foundry 1.7.1.
 
 ```sh
 npm ci
-npm test                                # shared rules, server, link previews
+npm test                                # shared rules, server, link previews, wallet errors
 
 cd contracts
 npm ci
@@ -14,7 +14,7 @@ forge test                              # the contracts, with Zama's own test co
 FOUNDRY_PROFILE=fork forge test         # the whole product on a fork of BSC testnet, 2 to 3 minutes
 ```
 
-Last run on 2026-12-19 (UTC): `npm test` 110 of 110, `forge test` 50 of 50, the fork test 1 of 1.
+Last run: `npm test` 116 of 116 on 2026-12-22 (UTC), `forge test` 50 of 50 and the fork test 1 of 1 on 2026-12-19 (UTC).
 
 The fork test reads a free public node, which sometimes drops a request. When it stops with "failed to get storage", run it again, or put another node into [foundry.toml](contracts/foundry.toml).
 
@@ -31,6 +31,7 @@ The fork test reads a free public node, which sometimes drops a request. When it
 | [ForkE2E.t.sol](contracts/test/ForkE2E.t.sol) | On a local fork of the real testnet: a token from the official OpenFour Core, desk, lock, answer, withdrawal, exit, and the move to PancakeSwap. The test replaces OpenFour's signer, and Zama's answers are made by its test kit. |
 | [shared/](shared) | Status, range, amounts and X codes. |
 | [server/](server) | The whole life of a call on a fake chain, gaps and restarts, a node that forgets old blocks, late answers, price samples, notices, limits, X links and who they refuse. |
+| [web/src/](web/src) | What a visitor reads when a wallet or the node fails, and a transaction that was cancelled, sped up or lost. |
 | [api.test.js](api/_lib/api.test.js) | The call page and its picture, also when the chain or our server is down. Nothing unconfirmed may look held. |
 
 ## On the real testnet
@@ -60,6 +61,8 @@ These transactions ran on 2026-12-18 (UTC) against the contracts in the [README]
 | Converting back, second part: the normal tokens arrive | 393,326 | [0xac4d47e113f7b2b44307484b75be234e16c84667632121183058579aa95cdb97](https://testnet.bscscan.com/tx/0xac4d47e113f7b2b44307484b75be234e16c84667632121183058579aa95cdb97) |
 <!-- transactions:end -->
 
+In three pairs above (lock with enough and too little, withdrawal inside and above the 20%, buy inside and above the limit) the gas is the same once the cost of the input data is taken off. The difference of 12 gas is one zero byte in the encrypted input. We compared one pair of each, and the privacy test does not compare gas.
+
 An explorer cannot show that a request moved 0. [lock.mjs](scripts/trial/lock.mjs) and [desk.mjs](scripts/trial/desk.mjs) check it by decrypting with the caller's own wallet. Both send transactions, need keys in `.env`, and need `forge build` in `contracts` first.
 
 Over the first 10 calls that opened there, the answer was on the chain 8 to 13 seconds after the lock. On the first deployment it was 9 to 42 seconds over 12 calls.
@@ -77,6 +80,6 @@ Four calls have reached their end on the real chain. [Call 1](https://stillholdi
 - Linking an X account with a real post. The reader was tried on a public post, the rest ran with stand-ins.
 - A notice on a real screen. Google's push service accepted one, and the service worker of the site received one.
 - Real phones, Safari, Firefox and a real wallet extension.
-- Whether gas or timing says something about a hidden amount. The privacy test does not compare them.
+- Whether timing says something about a hidden amount.
 - Many users at the same time.
 - The contracts by an outside auditor.

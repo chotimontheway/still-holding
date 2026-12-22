@@ -3,7 +3,7 @@ import { amount } from '../../../shared/format.js';
 import { announce, keyOf } from '../ui/dom.js';
 import { notice, taskList } from '../ui/parts.js';
 import { Problem, explain } from '../errors.js';
-import { ask, mined, switchNetwork, wallet } from '../wallet.js';
+import { ask, chain, mined, switchNetwork, wallet } from '../wallet.js';
 import { faucetLink } from './gate.js';
 
 /** The visitor stopped after a problem. Nothing is left running. */
@@ -36,19 +36,19 @@ export async function run(el, steps) {
     } catch (error) {
       const problem = explain(error, { sent: sent || Boolean(lines[i].tx) });
       Object.assign(lines[i], { state: 'failed', note: '' });
-      const choice = await askWhatNext(el, (html) => paint(html), problem);
-      if (choice === 'stop') { el.innerHTML = ''; throw new Stopped(); }
+      const choice = await askWhatNext(el, (html) => paint(html), problem, error.isOver);
+      if (choice === 'stop') { error.onStop?.(); el.innerHTML = ''; throw new Stopped(); }
       if (problem.kind === 'network') repair = switchNetwork;
     }
   }
   paint();
 }
 
-/** Shows a problem with its next step. Resolves to 'again' or 'stop'. */
-function askWhatNext(el, paint, { title, text, kind }) {
+/** Shows a problem with its next step. Resolves to 'again' or 'stop'. isOver: there is nothing to try again. */
+function askWhatNext(el, paint, { title, text, kind }, isOver) {
   paint(`<div class="after">${notice({
     kind: 'problem', title, text,
-    html: `<button type="button" class="btn small" data-next="again">${AGAIN[kind] ?? 'Try again'}</button>${kind === 'gas' ? faucetLink : ''}<button type="button" class="link" data-next="stop">Stop here</button>`,
+    html: isOver ? '<button type="button" class="btn small" data-next="stop">Go on</button>' : `<button type="button" class="btn small" data-next="again">${AGAIN[kind] ?? 'Try again'}</button>${kind === 'gas' ? faucetLink : ''}<button type="button" class="link" data-next="stop">Stop here</button>`,
   })}</div>`);
   announce(`${title} ${text}`);
   return new Promise((done) => {
@@ -97,6 +97,10 @@ const txKey = (place) => keyOf(`sh-tx:${place}`);
 export const openTx = (place) => JSON.parse(localStorage.getItem(txKey(place)) ?? 'null');
 export const closeTx = (place) => localStorage.removeItem(txKey(place));
 
+/** After a wait without a receipt: does the node not know this transaction at all? Then it was dropped, or sent again under another hash. */
+const isLost = (error, hash) => error.name === 'WaitForTransactionReceiptTimeoutError'
+  && chain.getTransaction({ hash }).then(() => false, ({ name }) => name === 'TransactionNotFoundError');
+
 /**
  * A step that sends one transaction and waits for it. Trying again after the wallet has sent it only waits again.
  * @param {object} options
@@ -109,23 +113,28 @@ export const closeTx = (place) => localStorage.removeItem(txKey(place));
  * @param {(receipt: object) => void|Promise<void>} [options.then]
  */
 export function txStep({ text, call, place, kind, hash, keep = false, then = () => {} }) {
+  const isResumed = Boolean(hash); // then nobody knows what to send again: the amount was never saved
+  const save = () => localStorage.setItem(txKey(place), JSON.stringify({ kind, hash, wallet: wallet.address }));
   return {
     text,
     async work(tell) {
       if (!hash) {
         tell({ note: 'Waiting for your wallet. Open it and confirm.' });
         hash = await ask(await call());
-        localStorage.setItem(txKey(place), JSON.stringify({ kind, hash, wallet: wallet.address }));
+        save();
       }
       tell({ note: 'Sent. Waiting for BNB testnet.', tx: hash });
       let receipt;
       try {
         receipt = await mined(hash);
       } catch (error) {
-        if (error.kind === 'reverted') { hash = undefined; closeTx(place); }
+        if (error.kind === 'reverted') { hash = undefined; error.isOver = isResumed; closeTx(place); }
+        // Whoever stops now would wait in vain at the next visit. A lock stays, because make.js can still find it on the chain.
+        else if (place !== 'make:lock' && await isLost(error, hash)) error.onStop = () => closeTx(place);
         throw error;
       }
-      if (!keep) closeTx(place);
+      if (receipt.transactionHash !== hash) { hash = receipt.transactionHash; tell({ tx: hash }); } // sped up in the wallet
+      if (keep) save(); else closeTx(place);
       for (const fn of movedListeners) fn();
       await then(receipt);
     },

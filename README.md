@@ -16,7 +16,7 @@ See [a call that is held](https://stillholding.moonshiftlabs.xyz/c/7), [one that
 
 Try it yourself in a few minutes, with a browser wallet:
 
-1. Get free test BNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet). It gives it only to a wallet that has 0.002 real BNB on BNB Smart Chain.
+1. Get free test BNB from the [faucet](https://www.bnbchain.org/en/testnet-faucet). It gives it only to a wallet that has 0.002 real BNB on BNB Smart Chain. The BNB Chain docs list [other ways to get test BNB](https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/).
 2. Open [Make a call](https://stillholding.moonshiftlabs.xyz/make). On that page you get free test USDC, convert it to encrypted USDC, and buy some $PLUM with it at the private desk.
 3. Choose a minimum and a time, and lock. Zama's answer usually arrives about 10 seconds later.
 
@@ -116,7 +116,7 @@ npm run dev         # the site on http://127.0.0.1:5190
 No key is needed to look around. Without keys the server only reads the chain: it posts no answers and writes no price samples, so the desk pauses when nobody else writes one. [.env.example](.env.example) lists every setting.
 
 ```sh
-npm test            # rules, server and link previews
+npm test            # rules, server, link previews and wallet errors
 cd contracts
 npm ci
 forge test          # the contracts

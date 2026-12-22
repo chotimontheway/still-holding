@@ -6,13 +6,15 @@ import { SLOT } from './desk.js';
 
 export const LOOK_EVERY = 30; // seconds
 const MOVED = 2n; // percent
-// The planned sample may take 25 seconds at half the usual price, and 288 a day cost half. The other one is urgent.
+// The planned sample may take 25 seconds at half the usual price, and 288 a day cost half. One after a move, or again
+// after a failure, is urgent.
 const PLANNED_GWEI = '0.05', URGENT_GWEI = '0.1';
 
 /** @param {{wallet: {send: Function}, client: import('viem').PublicClient}} parts */
 export function createKeeper({ wallet, client }) {
   const feed = { address: ADDR.feed, abi: ABI.feed }, args = [ADDR.token];
   let due = 0; // unix seconds of the next planned sample
+  let hasFailed = false; // the last one did not get onto the chain
 
   /** Is the price now 2% outside of what the newest slot has seen? */
   async function hasMoved() {
@@ -27,7 +29,10 @@ export function createKeeper({ wallet, client }) {
   async function round() {
     const now = Date.now() / 1000, isDue = now >= due;
     if (!isDue && !await hasMoved()) return;
-    await wallet.send({ ...feed, functionName: 'poke', args }, isDue ? PLANNED_GWEI : URGENT_GWEI);
+    const gwei = isDue && !hasFailed ? PLANNED_GWEI : URGENT_GWEI;
+    hasFailed = true;
+    await wallet.send({ ...feed, functionName: 'poke', args }, gwei);
+    hasFailed = false;
     // Not at the very end of the next slot, so that the transaction still lands in it.
     due = (Math.floor(now / SLOT) + 1) * SLOT + randomInt(SLOT - 90);
   }

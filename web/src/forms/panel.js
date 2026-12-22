@@ -31,7 +31,7 @@ export async function mountPanel(el, call, { onChange, asked = false }) {
   let state = null;   // the call on the chain
   let mine = null;    // { locked, free } in this tab, after the caller asked for it
   let view = 'main';  // which part of the panel is open
-  let busy = false, message = '';
+  let busy = false, message = '', sending = ''; // sending: what `doPart` last put on the page
 
   await restore();
   const role = () => (same(wallet?.address, call.caller) ? 'caller' : same(wallet?.address, state?.viewer ?? call.viewer) ? 'viewer' : null);
@@ -85,22 +85,29 @@ ${facts && `<dl class="amounts num">${facts}</dl>`}${message}${more}${actions &&
 
   const takeView = () => `<h2 id="yours-title">Take some out</h2>
 <p class="read">You can take out up to 20% of what you locked and keep your promise. Everyone sees that you took something out, not how much.</p>
-<p class="read"><b>Sell these at the private desk or keep them encrypted.</b> If you convert them to normal tokens, people can multiply that number by five.</p>
+<p class="read"><b>Keep these encrypted, or sell them at the private desk and keep the USDC encrypted too.</b> If you convert either one back to normal, people can work out how much you locked.</p>
 ${message}${mine ? `<form class="read" novalidate><label class="ask"><b>How much?</b><span class="box"><input name="units" inputmode="decimal" autocomplete="off"><span>${esc(token)}</span></span><span data-part="hint" class="note"></span></label>
-${send('Take it out')}</form>` : `<div class="actions">${button('show', 'Show how much I can take out', '')}${back}</div>`}`;
+${send()}</form>` : `<div class="actions">${button('show', 'Show how much I can take out', '')}${back}</div>`}`;
 
   const viewerView = () => `<h2 id="yours-title">Let one wallet see the amount</h2>
 <p class="read">This wallet will be able to read this amount for good, and could prove it to everyone. Everyone can see which wallet you pick.</p>
 <p class="read">You can do this once for this call, for one wallet. It sees the amount as it is now, not later changes.</p>
 <form class="read" novalidate><label class="ask"><b>Wallet address</b><span class="box"><input name="address" autocomplete="off" spellcheck="false" placeholder="0x"></span><span data-part="hint" class="note"></span></label>
-${send('Let this wallet see it')}</form>`;
+${send()}</form>`;
 
   const exitView = () => `<h2 id="yours-title">Announce your exit?</h2>
 <p class="read">This marks the call <b>broken for good</b>. It cannot be undone, and everyone following gets a notice now.</p>
 <p class="read">You can take everything out in ${noticeWords(state.notice)}, at about ${utc(now() + state.notice)}.</p>
-<form novalidate>${gate(GAS) || `<div class="actions"><button class="btn danger">Announce exit and break this call</button>${button('main', 'Keep holding')}</div>`}</form>`;
+<form novalidate>${send()}</form>`;
 
-  const send = (text) => gate(GAS) || `<div class="actions"><button class="btn">${text}</button>${back}</div>${walletLine()}`;
+  /** The end of a form: its button, or what has to be done first, and always a way back. */
+  function doPart() {
+    const first = gate(GAS), exit = view === 'exit', leave = exit ? button('main', 'Keep holding') : back;
+    if (first) return `${first}<div class="actions">${leave}</div>`;
+    return exit ? `<div class="actions"><button class="btn danger">Announce exit and break this call</button>${leave}</div>`
+      : `<div class="actions"><button class="btn">${view === 'take' ? 'Take it out' : 'Let this wallet see it'}</button>${leave}</div>${walletLine()}`;
+  }
+  const send = () => `<div data-part="do">${sending = doPart()}</div>`;
 
   const viewerOnly = () => `<h2 id="yours-title">The caller let you see the amount</h2><p class="note">As it was when the caller let you in. Only you see this part.</p>
 <dl class="amounts num">${fact('Locked then', mine ? `${amount(mine.locked)} ${esc(token)}` : button('seen', 'Show the amount', 'line small'))}</dl>${message}`;
@@ -147,10 +154,12 @@ ${send('Let this wallet see it')}</form>`;
   }
 
   async function reveal(work, target) {
+    busy = true; // the wallet may change its network meanwhile, and that repaints
     target.disabled = true;
     target.textContent = 'Reading. Your wallet may ask for a signature, which costs nothing.';
     message = '';
     try { await work(); } catch (error) { message = notice({ ...explain(error), kind: 'problem' }); }
+    busy = false;
     paint();
     focusOn($('#yours-title', el));
   }
@@ -262,7 +271,12 @@ ${send('Let this wallet see it')}</form>`;
   await load();
   let last = `${status()}`, address = wallet?.address;
   paint();
-  onWallet(() => { if (!busy && (view === 'main' || wallet?.address !== address)) { address = wallet?.address; paint(); } });
+  onWallet(() => {
+    if (busy) return;
+    if (view === 'main' || wallet?.address !== address) { address = wallet?.address; paint(); return; }
+    const box = part('do'), html = box && doPart(); // only this part, so that a typed number or address stays
+    if (box && html !== sending) box.innerHTML = sending = html;
+  });
   everySecond(() => {
     paintLeft();
     if (!busy && status() !== last) { last = status(); if (view === 'main') paint(); }

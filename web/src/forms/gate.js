@@ -9,6 +9,7 @@ import { connect, networkName, refreshBalance, switchNetwork, wallet, wallets } 
 
 export const FAUCET = 'https://www.bnbchain.org/en/testnet-faucet';
 export const FAUCET_RULE = 'The faucet gives it only to a wallet that has 0.002 real BNB on BNB Smart Chain.';
+export const OTHER_WAYS = 'https://docs.bnbchain.org/bnb-smart-chain/developers/faucet/';
 export const faucetLink = `<a class="btn line small" href="${FAUCET}" target="_blank" rel="noopener">Get test BNB</a>`;
 
 /**
@@ -26,7 +27,7 @@ export function gate(need) {
     return notice({
       kind: 'problem', title: 'Not enough test BNB.',
       text: `You need about ${bnb(need, { up: true })} test BNB for fees and have ${bnb(wallet.balance)}. Test BNB is free. ${FAUCET_RULE}`,
-      html: `${faucetLink}<button type="button" class="link" data-wallet="recheck">I have it now, check again</button>`,
+      html: `${faucetLink}<a class="link" href="${OTHER_WAYS}" target="_blank" rel="noopener">Other ways, in the BNB Chain docs</a><button type="button" class="link" data-wallet="recheck">I have it now, check again</button>`,
     });
   }
   return '';
@@ -57,6 +58,7 @@ function choose() {
   const sheet = openSheet({
     title: 'Choose a wallet',
     html: `<ul class="wallets">${list.map(({ info }, i) => `<li><button type="button" class="btn line" value="${i}">${icon(info.icon)}${esc(info.name)}</button></li>`).join('')}</ul>
+${wallet ? '<p class="note">To use another account of the same wallet, switch it inside your wallet and connect it to this site.</p>' : ''}
 <p class="error" role="alert"></p>
 <div class="actions"><button type="button" class="link" data-close>Close</button></div>`,
   });

@@ -14,9 +14,9 @@ import { explain } from '../errors.js';
 import { chain, onWallet, restore, wallet } from '../wallet.js';
 import { mountClaim } from '../forms/claim.js';
 import { mountConvert, plain, usdc } from '../forms/convert.js';
-import { FAUCET, FAUCET_RULE, gate, listenForWallet, walletLine } from '../forms/gate.js';
+import { FAUCET, FAUCET_RULE, OTHER_WAYS, gate, listenForWallet, walletLine } from '../forms/gate.js';
 import { countCalls, openingStep, readCall, readStatus } from '../forms/opening.js';
-import { READING, Stopped, balanceStep, encryptStep, onMoved, openTx, run, txStep, zama } from '../forms/run.js';
+import { READING, Stopped, balanceStep, closeTx, encryptStep, onMoved, openTx, run, txStep, zama } from '../forms/run.js';
 import { loadToken, mountPicker } from '../forms/picker.js';
 import { mountTrade } from '../forms/trade.js';
 
@@ -83,7 +83,7 @@ function getTokens() {
   const way = (value, text, small) => `<label><input type="radio" name="from" value="${value}"${draft.from === value ? ' checked' : ''}>${text}<small>${small}</small></label>`;
   draw(1, `${top(1)}<div class="wrap two make">
 <div><h1>Make a call</h1>
-<p class="lead read">Lock tokens, promise a minimum, and let people check that you still hold. You need a wallet and some <a href="${FAUCET}" target="_blank" rel="noopener">free test BNB</a>. ${FAUCET_RULE}</p>
+<p class="lead read">Lock tokens, promise a minimum, and let people check that you still hold. You need a wallet and some <a href="${FAUCET}" target="_blank" rel="noopener">free test BNB</a>. ${FAUCET_RULE} The BNB Chain docs list <a href="${OTHER_WAYS}" target="_blank" rel="noopener">other ways to get test BNB</a>.</p>
 <div id="picker"></div>
 <fieldset id="ways"><legend>Where do the tokens come from?</legend><div class="opts wide">
 ${way('desk', 'Buy at the private desk', 'Outsiders see that you bought, not how much.')}
@@ -519,12 +519,12 @@ async function open() {
   if (!draft.token) keep({ token: await loadToken(ADDR.token) });
 
   if (draft.id !== null) return (await readStatus(draft.id)) === 'Checking' ? goOn({ id: draft.id }) : show(4);
+  if (draft.after !== null && wallet) {
+    const id = await findLostLock(); // first, because a lock that was sped up is on the chain under another hash
+    if (id !== null) { closeTx('make:lock'); keep({ id }); return goOn({ id }); }
+  }
   const sent = openTx('make:lock');
   if (sent && wallet?.address === sent.wallet) return goOn({ hash: sent.hash });
-  if (draft.after !== null && wallet) {
-    const id = await findLostLock();
-    if (id !== null) { keep({ id }); return goOn({ id }); }
-  }
   return show(Math.min(draft.step, 2));
 }
 

@@ -6,12 +6,13 @@ const SLOT = 300, START = 1_800_000_000; // a full slot
 
 test('one sample in every slot, one more when the price moved, and a failed one again', async (t) => {
   t.mock.timers.enable({ apis: ['Date'], now: START * 1000 });
-  const sent = [], feed = { spot: 100n, slots: [{ low: 0n, high: 0n, index: 0, at: 0 }, { low: 0n, high: 0n, index: 0, at: 0 }] };
+  const sent = [], tried = [], feed = { spot: 100n, slots: [{ low: 0n, high: 0n, index: 0, at: 0 }, { low: 0n, high: 0n, index: 0, at: 0 }] };
   let now = START, isDown = false;
   const keeper = createKeeper({
     client: { multicall: async () => [feed.spot, feed.slots] },
     wallet: {
       async send({ functionName }, gwei) {
+        tried.push(gwei);
         if (isDown) throw new Error('the node is down');
         sent.push({ functionName, gwei, slot: Math.floor(now / SLOT) });
         const index = Math.floor(now / SLOT), slot = feed.slots[index % 2];
@@ -46,9 +47,15 @@ test('one sample in every slot, one more when the price moved, and a failed one 
   assert.deepEqual(sent.map(({ gwei }) => gwei), ['0.1', '0.1'], 'a price that this slot has seen before is no news');
 
   isDown = true;
+  tried.length = 0;
   await run(2 * SLOT);
+  assert.equal(tried[0], '0.05');
+  assert.ok(tried.length > 9 && tried.slice(1).every((gwei) => gwei === '0.1'), 'a refused sample is worth the usual price');
   isDown = false;
   sent.length = 0;
   await run(30);
-  assert.equal(sent.length, 1, 'at once, not only in the next slot');
+  assert.deepEqual(sent.map(({ gwei }) => gwei), ['0.1'], 'at once, not only in the next slot');
+  sent.length = 0;
+  await run(3 * SLOT);
+  assert.ok(sent.length >= 2 && sent.every(({ gwei }) => gwei === '0.05'), 'cheap again after a success');
 });

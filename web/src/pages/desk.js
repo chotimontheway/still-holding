@@ -25,10 +25,10 @@ function showLimits(desk, side) {
 
 const WAYS = {
   usdc: { asset: usdc, place: 'desk:usdc', note: 'Convert clearly more than you plan to spend. This number is an upper limit that people can use.' },
-  'usdc-back': { asset: usdc, back: true, place: 'desk:usdc-back', note: 'Everyone will see this number. They can subtract it from what you converted before and so learn how much you spent. After a sale, it tells them about how much you sold.' },
+  'usdc-back': { asset: usdc, back: true, place: 'desk:usdc-back', note: 'Everyone will see this number. They can subtract it from what you converted before and so learn how much you spent. After a sale, it tells them how much you sold, because the desk price is public. If those tokens came out of a running call, five times that is about what you locked.' },
   'token-back': {
     asset: token, back: true, place: 'desk:token-back',
-    note: 'Everyone will see this number. They can subtract it from what you converted before and so learn how much you locked. If the tokens came out of a running call, they can multiply it by five. Selling at the desk shows nothing like that.',
+    note: 'Everyone will see this number. They can subtract it from what you converted before and so learn how much you locked. If the tokens came out of a running call, they can multiply it by five. Selling at the desk hides it only while you keep the USDC encrypted.',
   },
 };
 

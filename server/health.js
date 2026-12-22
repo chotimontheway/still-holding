@@ -8,6 +8,8 @@ import { log } from './rpc.js';
 const OLD_CHAIN = 120, OLD_SAMPLE = 600, LATE_ANSWER = 300, LATE_FACTS = 900; // seconds
 const OLD_EVENTS = 2_000; // blocks, about 15 minutes
 const FEW_ORDERS = 10;
+// Not 'moving': anybody can cause that for a moment.
+const PAUSED = { warming: 'it has too few price samples', stale: 'it has no fresh price' };
 const LOW_GAS = parseEther('0.005'); // about 2 days of price samples
 
 /** @param {{store: object, client: import('viem').PublicClient, desk: object, isRelayerUp: () => boolean, wallets: string[]}} parts */
@@ -20,6 +22,7 @@ export function createHealth({ store, client, desk, isRelayerUp, wallets }) {
     const state = await desk.state();
     lastPokeAt = state.lastPokeAt;
     if (now - lastPokeAt > OLD_SAMPLE) found.set('samples', `The last price sample is from ${new Date(lastPokeAt * 1000).toISOString()}.`);
+    if (PAUSED[state.paused]) found.set('paused', `The desk is paused (${state.paused}), because ${PAUSED[state.paused]}.`);
     for (const [side, left] of [['buy', state.buyOrdersLeft], ['sell', state.sellOrdersLeft]]) {
       if (left !== null && left < FEW_ORDERS) found.set(side, `The desk has ${left} ${side} orders left. Fill it up with scripts/01-deploy.mjs --orders 60.`);
     }

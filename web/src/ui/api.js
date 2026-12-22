@@ -7,6 +7,7 @@ export class ApiError extends Error {
   /** @param {number} status 0 when there was no answer */
   constructor(message, status = 0) {
     super(message);
+    this.name = 'ApiError'; // how errors.js knows it
     this.status = status;
   }
 }

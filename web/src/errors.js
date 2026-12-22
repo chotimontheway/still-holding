@@ -49,6 +49,13 @@ function* causes(error) {
 }
 const find = (error, test) => { for (const e of causes(error)) if (test(e)) return e; return null; };
 
+/** What the node or the wallet said, the best text first. MetaMask puts the real reason into `data`, under a general message. */
+function reasons(error) {
+  const all = [...causes(error)];
+  return [...all.map((e) => e.data?.message), ...all.map((e) => e.details), error?.shortMessage ?? error?.message ?? error]
+    .filter((text) => text && typeof text === 'string').map((text) => text.replace(/\s+/g, ' ').trim());
+}
+
 /** The contract error behind a failed call: { errorName, args }, or null. */
 export const refusalOf = (error) => find(error, (e) => e.data?.errorName)?.data ?? null;
 
@@ -61,7 +68,7 @@ export const isRejected = (error) =>
  * @returns {{title: string, text: string, kind: string}} plain text
  */
 export function explain(error, { sent = false } = {}) {
-  const own = find(error, (e) => e instanceof Problem || e.name === 'ApiError' || typeof e.status === 'number');
+  const own = find(error, (e) => e instanceof Problem || e.name === 'ApiError');
   if (own) return { title: own.title ?? '', text: own.message, kind: own.kind ?? '' };
   if (isRejected(error)) return { title: 'You cancelled in your wallet.', text: 'Nothing was sent.', kind: 'rejected' };
 
@@ -77,8 +84,12 @@ export function explain(error, { sent = false } = {}) {
   if (find(error, (e) => e.code === -32002)) {
     return { title: 'Your wallet is already asking you something.', text: 'Open it and finish that request first.', kind: 'busy' };
   }
-  if (find(error, (e) => /insufficient funds/i.test(e.details ?? ''))) {
+  const said = reasons(error);
+  if (said.some((text) => /insufficient funds/i.test(text))) {
     return { title: 'Not enough test BNB for the fee.', text: 'Nothing was sent. Test BNB is free.', kind: 'gas' };
+  }
+  if (said.some((text) => /txpool is full/i.test(text))) {
+    return { title: 'BNB testnet is too busy right now.', text: 'Nothing was sent. Try again in a minute.', kind: 'chain' };
   }
   if (find(error, (e) => e.code === 'NOT_ENTITLED')) {
     return { title: 'This wallet may not read that amount.', text: 'Only the caller, and a wallet the caller picked, can read it.', kind: 'private' };
@@ -100,8 +111,7 @@ export function explain(error, { sent = false } = {}) {
       kind: 'chain',
     };
   }
-  const reason = String(error?.shortMessage ?? error?.message ?? error).split('\n')[0];
-  return { title: sent ? 'We do not know yet how this ended.' : 'That did not work.', text: `Your wallet or the network said: ${reason}`, kind: '' };
+  return { title: sent ? 'We do not know yet how this ended.' : 'That did not work.', text: `Your wallet or the network said: ${said[0] ?? 'nothing we can read.'}`, kind: '' };
 }
 
 /** "0.0012": native coin, 4 decimals, rounded up for what is needed and down for what is there. */

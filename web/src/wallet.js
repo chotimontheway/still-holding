@@ -138,10 +138,14 @@ export async function sign(data) {
   return wallet.client.signTypedData(data);
 }
 
-/** Waits until a transaction is in a block. Throws when it failed there. */
+/** Waits until a transaction is in a block. Throws when it failed there, or when another one took its place. */
 export async function mined(hash) {
-  const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 120_000, pollingInterval: 1_500 });
+  let change = 'repriced'; // sent again with a higher fee, which is still the same transaction
+  const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 120_000, pollingInterval: 1_500, onReplaced: ({ reason }) => { change = reason; } });
   if (wallet) refreshBalance();
+  if (change !== 'repriced') {
+    throw new Problem('It was cancelled or replaced in your wallet. Nothing changed here.', { title: 'The transaction did not run.', kind: 'reverted' });
+  }
   if (receipt.status !== 'success') {
     throw new Problem('It was sent but the contract refused it. Your tokens have not moved.', { title: 'The transaction failed.', kind: 'reverted' });
   }

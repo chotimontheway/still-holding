@@ -22,7 +22,7 @@ Still Holding hides amounts. It does not hide wallets, tokens, times or the fact
 
 ## Ways to guess a hidden amount
 
-1. **Five times the withdrawal.** A caller takes out the full 20% early and converts it back to normal tokens. That shows the number, and five times that number is what was locked. The contract cannot stop this. The page says it before the withdrawal, and suggests the desk or keeping the tokens encrypted.
+1. **Five times the withdrawal.** A caller takes out the full 20% early and converts it back to normal tokens. That shows the number, and five times that number is what was locked. The contract cannot stop this. The page says it before the withdrawal, and suggests the desk or keeping the tokens encrypted. The desk only helps while the USDC stays encrypted. Its price is public, so converting that USDC back shows nearly the same number.
 2. **The most the wallet could have.** Conversions are public and desk orders have a limit. We add them up and show the result as the upper end of the range on the call page ([range.js](shared/range.js)). A caller who converts just enough for one call and locks all of it gives the number away. The page warns before the lock when the amount or the minimum comes close.
 3. **All encrypted tokens together.** The encrypted version of a token holds the normal tokens in public. No lock can be larger than that total. For a token that few people converted, it says a lot, also when the tokens came from another wallet.
 4. **Several tries.** Every call gives one yes or no. Somebody who tries 0.5% with the same tokens, fails, and then passes at 0.1%, shows that the amount is between the two. The page checks the amount in the browser first, so it does not send a lock that would fail.

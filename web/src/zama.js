@@ -4,9 +4,9 @@ import { createConfig } from '@zama-fhe/sdk/viem';
 import { web } from '@zama-fhe/sdk/web';
 import { bscTestnet } from '@zama-fhe/sdk/chains';
 import workerUrl from '@zama-fhe/sdk/encrypt.worker.js?worker&url';
-import { ABI, ADDR, RPC_URL } from '../../shared/chain.js';
+import { ABI, ADDR, CHAIN_ID, RPC_URL } from '../../shared/chain.js';
 import { Problem } from './errors.js';
-import { chain, wallet } from './wallet.js';
+import { chain, switchNetwork, wallet } from './wallet.js';
 
 const network = { ...bscTestnet, network: RPC_URL };
 
@@ -139,8 +139,11 @@ const scope = (token) => [token, ADDR.cUsdc, ADDR.vault];
 /** Whether this wallet has already signed the permission to read its own numbers. */
 export const mayRead = async (token) => reader().permits.hasPermit(scope(token));
 
-/** Asks for that permission: one signature, no fee, good for 7 days on this device. */
-export const askToRead = async (token) => reader().permits.grantPermit(scope(token));
+/** Asks for that permission: one signature, no fee, good for 7 days on this device. Wallets sign it only on BNB testnet. */
+export async function askToRead(token) {
+  if (wallet.chainId !== CHAIN_ID && !await mayRead(token)) await switchNetwork();
+  return reader().permits.grantPermit(scope(token));
+}
 
 const NOTHING = /^0x0*$/;
 
